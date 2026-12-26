@@ -31,7 +31,15 @@ Complete the hardware and host requirements above before installing or configuri
 
 Guardian is currently distributed as a custom Marketplace repository, not listed in the default catalogue. Marketplace-managed installations receive update notifications. Restart Home Assistant after integration updates when prompted.
 
-If you already installed Guardian manually, back up Home Assistant first. Do not remove the existing integration entry or delete its settings. Add the repository and attempt installation through Marketplace; if it reports a conflict or does not recognize the existing files, stop and report the message in an issue before making further changes. Migration from manual installation has not yet been field-verified. Protection is unavailable while Core is stopped or restarting; perform upgrades with stable external power.
+#### Switching from a manual installation
+
+Back up Home Assistant and the existing integration folder. Upgrade on stable external power because Guardian cannot protect the host while Core restarts.
+
+1. Add the repository as above. Marketplace may show **Not installed** even when Guardian is running. Leave the existing integration entry and files in place.
+2. Select **Install**. If an actual conflict or error appears, stop and [report the message](https://github.com/Eriond/pipower5-guardian/issues/1) before removing anything.
+3. Restart Home Assistant. Check the existing entry, readings, notification script and thresholds. Verify that Marketplace shows Guardian as installed and that an update entity is available. You do not need a second integration entry.
+
+[Basile reported a successful migration](https://github.com/Eriond/pipower5-guardian/issues/1#issuecomment-8093839180) from manual 1.0.0 to Marketplace 1.0.1 on Core 2026.12.3. Other version combinations may behave differently.
 
 ### Manual installation
 
@@ -94,6 +102,8 @@ Guardian also creates persistent HA notifications. Remote notifications need wor
 
 ## Operation and testing
 
+**Battery percentage is the board’s estimate.** Guardian passes it through unchanged. It can rise under load, and the board can request low-voltage shutdown before the percentage reaches either configured threshold. Do not count on a 30% warning or a fixed amount of time to react. Guardian responds to the firmware request independently of the percentage. It does not apply its own voltage cutoff.
+
 - Eighteen entities report battery, input/output measurements and diagnostics. Use the device's **External power connected** and **Battery** entities on a dashboard; resolve their actual entity IDs in your installation.
 - Polling runs every five seconds, independently of enabled sensor entities. Two consecutive valid critical readings trigger `hassio.host_shutdown`.
 - Configure thresholds through the integration's **Configure** action. Shutdown accepts 15–90%; warning must be higher, up to 100%. A higher firmware threshold takes precedence. Firmware low-battery/low-voltage requests also trigger shutdown.
@@ -107,7 +117,7 @@ Guardian needs a functioning HA Core. Disabling the integration, safe mode or st
 
 Commissioned on Raspberry Pi 5, HAOS 18.5, Core 2026.11.2 and PiPower firmware 2.0.9: external-power loss/restoration, notifications, threshold-triggered host shutdown, physical output cutoff and automatic restart were verified. The shutdown test used a temporary **90%** threshold; full discharge to the normal 20% threshold was not tested.
 
-The 1.0.0 release retains that tested runtime behavior, updates release metadata and replaces the original installation-specific default script name with a generic example. Version 1.0.1 adds Marketplace packaging and documentation without changing the protection logic. Existing configured notification scripts are unchanged. Marketplace installation and migration are awaiting field verification.
+On 26 December 2026, [Basile](https://github.com/Eriond/pipower5-guardian/issues/1) verified Marketplace migration and reported two clean shutdowns followed by automatic restarts on a second installation. With Guardian 1.0.0 and 1.0.1, the board requested low-voltage shutdown at 55% and 27% respectively. Neither run exercised the 20% trigger. See [field results and limitations](VALIDATION.md#independent-field-tests--26-december-2026).
 
 Run the hardware-free regression suite with Python 3.11 or later:
 
