@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 version = json.loads((root / "custom_components/pipower5_guardian/manifest.json").read_text())["version"]
 output = root / "dist" / f"pipower5-guardian-{version}.zip"
 output.parent.mkdir(exist_ok=True)
-files = [root / name for name in ("README.md", "LICENSE", "NOTICE.md", "PROTOCOL-SOURCES.md", "VALIDATION.md", "CHANGELOG.md")]
+files = [root / name for name in ("README.md", "LICENSE", "NOTICE.md", "PROTOCOL-SOURCES.md", "VALIDATION.md", "CHANGELOG.md", "hacs.json")]
 for directory in ("custom_components", "tests", "scripts"):
     files.extend(path for path in (root / directory).rglob("*")
                  if path.is_file() and "__pycache__" not in path.parts

@@ -198,7 +198,7 @@ class PackagingTests(unittest.TestCase):
     def test_no_mqtt_or_optional_shutdown(self):
         manifest=json.loads((PKG/'manifest.json').read_text())
         self.assertEqual(manifest['dependencies'],['hassio'])
-        self.assertEqual(manifest['version'],'1.0.0')
+        self.assertEqual(manifest['version'],'1.0.1')
         self.assertFalse((PKG/'mqtt.py').exists())
         self.assertNotIn('automatic_shutdown', (PKG/'const.py').read_text())
 

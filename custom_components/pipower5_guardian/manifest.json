@@ -1,7 +1,7 @@
 {
   "domain": "pipower5_guardian",
   "name": "PiPower 5 Guardian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "config_flow": true,
   "documentation": "https://github.com/Eriond/pipower5-guardian",
   "dependencies": [

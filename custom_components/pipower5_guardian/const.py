@@ -1,7 +1,7 @@
 """Guardian configuration; shutdown cannot be switched off."""
 DOMAIN = 'pipower5_guardian'
 NAME = 'PiPower 5 Guardian'
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 POLL_SECONDS = 5
 DEFAULTS = {'bus': 1, 'shutdown_percentage': 20, 'warning_percentage': 30,
             'notification_script': 'script.ups_notify'}

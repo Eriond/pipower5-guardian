@@ -1,6 +1,6 @@
 # PiPower 5 Guardian
 
-**Version 1.0.0** — a custom Home Assistant integration for the **SunFounder PiPower 5 UPS**.
+**Version 1.0.1** — a custom Home Assistant integration for the **SunFounder PiPower 5 UPS**.
 
 Guardian monitors your Raspberry Pi's UPS directly over I²C. It reports battery charge, power source, voltage, current and charging status; notifies your chosen recipients when external power fails or returns; and **gracefully shuts down the whole Home Assistant host when the battery is low**. No MQTT broker, separate app or background daemon is required.
 
@@ -19,8 +19,24 @@ See SunFounder's [hardware guide](https://docs.sunfounder.com/projects/pipower5/
 
 ## Download and install
 
+Complete the hardware and host requirements above before installing or configuring Guardian. Make a Home Assistant backup and keep its recovery key available.
+
+### Home Assistant Marketplace (recommended)
+
+1. Open **Settings → Marketplace** and select **Add from link**.
+2. Enter `https://github.com/Eriond/pipower5-guardian` and select **Add**. Connect GitHub if prompted; if a type is requested, select **Integration**.
+3. Open PiPower 5 Guardian and select **Install**. Confirm version 1.0.1 or later.
+4. Create or select the shared notification script described below before completing Guardian's setup. If setup is not opened automatically, restart Core if requested, then open **Settings → Devices & services → Add integration → PiPower 5 Guardian**.
+5. Choose the I²C bus, notification script and thresholds. Verify the readings and protection as described under Operation and testing.
+
+Guardian is currently distributed as a custom Marketplace repository, not listed in the default catalogue. Marketplace-managed installations receive update notifications. Restart Home Assistant after integration updates when prompted.
+
+If you already installed Guardian manually, back up Home Assistant first. Do not remove the existing integration entry or delete its settings. Add the repository and attempt installation through Marketplace; if it reports a conflict or does not recognize the existing files, stop and report the message in an issue before making further changes. Migration from manual installation has not yet been field-verified. Protection is unavailable while Core is stopped or restarting; perform upgrades with stable external power.
+
+### Manual installation
+
 1. Make a Home Assistant backup and keep its recovery key available.
-2. Open [Releases](https://github.com/Eriond/pipower5-guardian/releases/latest) and download **`pipower5-guardian-1.0.0.zip`** under **Assets**. This is the installable integration package; you do not need SunFounder's Linux service or the earlier Guardian MQTT app.
+2. Open [Releases](https://github.com/Eriond/pipower5-guardian/releases/latest) and download **`pipower5-guardian-1.0.1.zip`** under **Assets**. This is the installable integration package; you do not need SunFounder's Linux service or the earlier Guardian MQTT app.
 3. Extract the ZIP on your computer. Copy its `custom_components/pipower5_guardian` folder into your HA configuration directory, using Samba, SFTP, or your preferred file editor. The result must be:
 
    ```text
@@ -91,7 +107,7 @@ Guardian needs a functioning HA Core. Disabling the integration, safe mode or st
 
 Commissioned on Raspberry Pi 5, HAOS 18.5, Core 2026.11.2 and PiPower firmware 2.0.9: external-power loss/restoration, notifications, threshold-triggered host shutdown, physical output cutoff and automatic restart were verified. The shutdown test used a temporary **90%** threshold; full discharge to the normal 20% threshold was not tested.
 
-The release retains that tested runtime behavior; 1.0.0 updates release metadata and replaces the original installation-specific default script name with a generic example. Existing configured notification scripts are unchanged.
+The 1.0.0 release retains that tested runtime behavior, updates release metadata and replaces the original installation-specific default script name with a generic example. Version 1.0.1 adds Marketplace packaging and documentation without changing the protection logic. Existing configured notification scripts are unchanged. Marketplace installation and migration are awaiting field verification.
 
 Run the hardware-free regression suite with Python 3.11 or later:
 

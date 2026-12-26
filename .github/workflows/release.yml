@@ -1,0 +1,38 @@
+name: Build and publish Guardian release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [hacs.json]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Build and verify ZIP
+        run: python scripts/build_release.py
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version=$(python -c 'import json; print(json.load(open("custom_components/pipower5_guardian/manifest.json"))["version"])')
+          # Only the initial Marketplace release is automatic; future releases are manual.
+          if [ "$EVENT_NAME" = push ] && [ "$version" != 1.0.1 ]; then
+            echo "Future releases require manual dispatch."
+            exit 0
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it untouched."
+            exit 0
+          fi
+          python -c 'import re,sys; from pathlib import Path; text=Path("CHANGELOG.md").read_text(); match=re.search(r"^## "+re.escape(sys.argv[1])+r"[^\n]*\n(.*?)(?=^## |\Z)",text,re.M|re.S); assert match,"Missing changelog entry"; Path("/tmp/guardian-release-notes.md").write_text(match.group(1).strip()+"\n")' "$version"
+          gh release create "v$version" "dist/pipower5-guardian-$version.zip" --target "$GITHUB_SHA" --title "PiPower 5 Guardian $version" --notes-file /tmp/guardian-release-notes.md
